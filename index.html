@@ -1,0 +1,55 @@
+<!-- TEACHER PAGE -->
+<div id="page-teacher" class="page hidden">
+    <h2 class="text-2xl font-bold mb-4">Tạo Đề Thi Từ File Word (.docx)</h2>
+    <div class="bg-white p-6 rounded-lg shadow-md">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <input id="exam-title" type="text" placeholder="Tên đề thi" class="border p-2 rounded w-full">
+            <input id="exam-duration" type="number" placeholder="Thời gian làm bài (phút)" class="border p-2 rounded w-full">
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Chọn file đề thi:</label>
+            <input id="exam-file" type="file" accept=".docx" class="border p-2 rounded w-full">
+        </div>
+        <button onclick="uploadExamFile()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 w-full font-bold">
+            UPLOAD VÀ LƯU VÀO DATABASE
+        </button>
+    </div>
+    <div id="save-result" class="mt-4 text-center text-green-600 font-bold hidden"></div>
+</div>
+
+<script>
+// Cập nhật hàm upload cho giáo viên
+async function uploadExamFile() {
+    const title = document.getElementById('exam-title').value;
+    const duration = document.getElementById('exam-duration').value;
+    const fileInput = document.getElementById('exam-file');
+    const file = fileInput.files[0];
+
+    if (!title || !duration || !file) {
+        return alert("Vui lòng điền tên đề, thời gian và chọn file .docx!");
+    }
+
+    // QUAN TRỌNG: Dùng FormData để gửi file
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('duration', duration);
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API_BASE}/upload-exam`, {
+            method: 'POST',
+            body: formData // Không set headers 'Content-Type', trình duyệt tự làm
+        });
+        const result = await res.json();
+        if (res.ok) {
+            const resDiv = document.getElementById('save-result');
+            resDiv.innerHTML = `Thành công! ID đề thi của bạn là: <span class="text-2xl">${result.exam_id}</span>`;
+            resDiv.classList.remove('hidden');
+        } else {
+            alert("Lỗi: " + result.detail);
+        }
+    } catch (error) {
+        alert("Có lỗi xảy ra khi kết nối server!");
+    }
+}
+</script>
